@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import {
   Controller,
   useForm,
@@ -27,6 +27,15 @@ const inputClass =
   baseInputClass +
   " aria-invalid:border-destructive aria-invalid:ring-destructive/20";
 
+function margemCalculada(custo: string | number, preco: string | number | null) {
+  const custoNumero = Number(custo);
+  const precoNumero = Number(preco);
+  if (custoNumero <= 0 || precoNumero <= 0) return "";
+  return (((precoNumero - custoNumero) / precoNumero) * 100)
+    .toFixed(2)
+    .replace(/\.?0+$/, "");
+}
+
 export function ProdutoForm({
   unidadeId,
   categorias,
@@ -40,12 +49,18 @@ export function ProdutoForm({
 }) {
   const id = useId();
   const ref = useRef<HTMLFormElement>(null);
+  const ultimoEditado = useRef<"preco" | "margem">("preco");
+  const [margem, setMargem] = useState(() =>
+    margemCalculada(produto?.custo ?? 0, produto?.preco ?? null),
+  );
+  const [margemErro, setMargemErro] = useState("");
   const router = useRouter();
   const form = useForm<ProdutoCampos>({
     defaultValues: {
       nome: produto?.nome ?? "",
       categoria_id: produto?.categoria_id ?? "",
       unidade: produto?.unidade ?? "un",
+      custo: String(produto?.custo ?? 0),
       preco: produto?.preco == null ? "" : String(produto.preco),
       controlar_estoque: String(produto?.controlar_estoque ?? true),
       minimo: String(produto?.minimo ?? 0),
@@ -76,6 +91,25 @@ export function ProdutoForm({
   const erro = (name: keyof ProdutoCampos) => (
     <FieldError id={id + name + "-error"} errors={[errors[name]]} />
   );
+  function sugerirPreco(custo: string, percentual: string) {
+    const custoNumero = Number(custo);
+    const percentualNumero = Number(percentual.replace(",", "."));
+    if (!percentual || !Number.isFinite(percentualNumero) || percentualNumero >= 100 || percentualNumero < -999.99) {
+      setMargemErro("Informe uma margem menor que 100% e maior ou igual a -999,99%.");
+      return;
+    }
+    if (custoNumero <= 0) {
+      setMargemErro("Informe um custo maior que zero para sugerir o preço.");
+      return;
+    }
+    const preco = Math.round((custoNumero / (1 - percentualNumero / 100)) * 100) / 100;
+    if (preco <= 0 || preco >= 1e9) {
+      setMargemErro("O preço calculado está fora do limite permitido.");
+      return;
+    }
+    setMargemErro("");
+    form.setValue("preco", preco.toFixed(2), { shouldDirty: true, shouldValidate: true });
+  }
   async function salvar(values: ProdutoCampos) {
     form.clearErrors("root");
     try {
@@ -211,9 +245,34 @@ export function ProdutoForm({
           />
           {erro("unidade")}
         </Field>
-        <Field className="sm:col-span-2" data-invalid={Boolean(errors.preco)}>
+        <div className="grid gap-4 sm:col-span-2 sm:grid-cols-3">
+        <Field data-invalid={Boolean(errors.custo)}>
+          <FieldLabel htmlFor={id + "custo"}>Custo unitário</FieldLabel>
+          <Controller
+            name="custo"
+            control={form.control}
+            render={({ field }) => (
+              <CurrencyInput
+                {...attrs("custo")}
+                ref={field.ref}
+                value={field.value}
+                onBlur={field.onBlur}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  if (ultimoEditado.current === "margem" && margem) sugerirPreco(value, margem);
+                  else {
+                    setMargem(margemCalculada(value, form.getValues("preco")));
+                    setMargemErro("");
+                  }
+                }}
+              />
+            )}
+          />
+          {erro("custo")}
+        </Field>
+        <Field data-invalid={Boolean(errors.preco)}>
           <FieldLabel htmlFor={id + "preco"}>
-            Preço de venda (opcional)
+            Preço de venda
           </FieldLabel>
           <Controller
             name="preco"
@@ -224,16 +283,43 @@ export function ProdutoForm({
                 ref={field.ref}
                 value={field.value}
                 onBlur={field.onBlur}
-                onValueChange={field.onChange}
+                onValueChange={(value) => {
+                  ultimoEditado.current = "preco";
+                  field.onChange(value);
+                  setMargem(margemCalculada(form.getValues("custo"), value));
+                  setMargemErro("");
+                }}
               />
             )}
           />
           {erro("preco")}
-          <p className="text-xs text-muted-foreground">
-            Preço de referência. Pode ficar em branco; informe o valor efetivo
-            da venda no fechamento.
-          </p>
         </Field>
+        <Field data-invalid={Boolean(margemErro)}>
+          <FieldLabel htmlFor={id + "margem"}>Margem (%)</FieldLabel>
+          <div className="relative">
+            <Input
+              id={id + "margem"}
+              type="text"
+              inputMode="decimal"
+              className="pr-8"
+              placeholder="0,00"
+              value={margem}
+              aria-invalid={Boolean(margemErro)}
+              aria-describedby={margemErro ? id + "margem-error" : undefined}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (!/^-?\d*(?:[.,]\d{0,2})?$/.test(value)) return;
+                ultimoEditado.current = "margem";
+                setMargem(value);
+                if (value === "") { setMargemErro(""); return; }
+                sugerirPreco(form.getValues("custo"), value);
+              }}
+            />
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground">%</span>
+          </div>
+          {margemErro && <p id={id + "margem-error"} role="alert" className="text-xs text-destructive">{margemErro}</p>}
+        </Field>
+        </div>
         <Field data-invalid={Boolean(errors.controlar_estoque)}>
           <FieldLabel htmlFor={id + "controlar_estoque"}>
             Controlar estoque
@@ -295,7 +381,7 @@ export function ProdutoForm({
       </p>
       <FieldError errors={[errors.root]} />
       <DialogFooter>
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting || Boolean(margemErro)}>
           {isSubmitting ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (

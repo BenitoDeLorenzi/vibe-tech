@@ -2,6 +2,7 @@ export type ProdutoCampos = {
   nome: string;
   categoria_id: string;
   unidade: string;
+  custo: string;
   preco: string;
   controlar_estoque: string;
   minimo: string;
@@ -23,6 +24,9 @@ export function validarProduto(
     erros.categoria_id = "Selecione uma categoria.";
   if (!["un", "kg", "g", "l", "ml"].includes(String(dados.unidade)))
     erros.unidade = "Selecione uma unidade válida.";
+  const custo = String(dados.custo ?? "").trim();
+  if (!/^\d+(\.\d{1,2})?$/.test(custo) || Number(custo) >= 1e9)
+    erros.custo = "Informe um custo válido entre R$ 0,00 e R$ 999.999.999,99.";
   const preco = String(dados.preco ?? "").trim();
   if (preco && (!/^\d+(\.\d{1,2})?$/.test(preco) || Number(preco) >= 1e9))
     erros.preco = "Informe um preço válido, menor que R$ 1.000.000.000,00.";

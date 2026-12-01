@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { requireUserProfile } from "@/lib/auth-data";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { createSupabaseAuthServerClient } from "@/lib/supabase-auth-server";
+import { getGestaoContext } from "@/lib/gestao-data";
 import {
   validarProduto,
   type ProdutoCampos,
@@ -95,6 +96,48 @@ export async function excluirProduto(
     };
   revalidatePath("/gestao", "layout");
   return { success: "Produto excluído." };
+}
+export async function excluirProdutosEmMassa(
+  unidadeId: string,
+  produtos: { id: string; versao: number }[],
+): Promise<{ excluidos: string[]; falhas: { id: string; motivo: string }[]; error?: string }> {
+  const profile = await requireUserProfile();
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(unidadeId) || !Array.isArray(produtos) || !produtos.length || produtos.length > 100 ||
+      new Set(produtos.map((produto) => produto.id)).size !== produtos.length ||
+      produtos.some((produto) => !uuid.test(produto.id) || !Number.isInteger(produto.versao) || produto.versao < 0)) {
+    return { excluidos: [], falhas: [], error: "Seleção inválida. Escolha até 100 produtos e tente novamente." };
+  }
+  const { unidade, gestor } = await getGestaoContext();
+  if (!gestor || unidade?.id !== unidadeId)
+    return { excluidos: [], falhas: [], error: "Você não tem permissão para excluir estes produtos." };
+  const db = createSupabaseServerClient();
+  const excluidos: string[] = [];
+  const falhas: { id: string; motivo: string }[] = [];
+  for (let inicio = 0; inicio < produtos.length; inicio += 10) {
+    const resultados = await Promise.all(produtos.slice(inicio, inicio + 10).map(async (produto) => {
+      try {
+        const { error } = await db.rpc("gestao_excluir_produto", {
+          p_ator: profile.id,
+          p_unidade: unidadeId,
+          p_produto: produto.id,
+          p_versao: produto.versao,
+        });
+        return { id: produto.id, error };
+      } catch {
+        return { id: produto.id, error: { code: "NETWORK", message: "Não foi possível excluir. Tente novamente." } };
+      }
+    }));
+    for (const resultado of resultados) {
+      if (resultado.error) falhas.push({
+        id: resultado.id,
+        motivo: resultado.error.code === "P0001" ? resultado.error.message : "Não foi possível excluir. Atualize a página e tente novamente.",
+      });
+      else excluidos.push(resultado.id);
+    }
+  }
+  if (excluidos.length) revalidatePath("/gestao", "layout");
+  return { excluidos, falhas };
 }
 export async function reservarCodigoProduto(unidadeId: string): Promise<{
   error?: string;
