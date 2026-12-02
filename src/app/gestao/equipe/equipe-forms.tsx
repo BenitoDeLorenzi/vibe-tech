@@ -16,6 +16,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { FormDialogCancel } from "@/components/form-dialog-cancel";
 import { RotateCcw, Ban } from "lucide-react";
 import { CurrencyInput } from "../currency-input";
 import { inputClass } from "../ui";
@@ -205,6 +206,7 @@ export function ColaboradorForm({
       </p>
       <FieldError errors={[errors.root]} />
       <DialogFooter>
+        <FormDialogCancel disabled={isSubmitting} />
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Salvando…" : "Salvar colaborador"}
         </Button>
@@ -372,6 +374,7 @@ export function TrabalhoForm({
       </p>
       <FieldError errors={[errors.root]} />
       <DialogFooter>
+        <FormDialogCancel disabled={isSubmitting} />
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Registrando…" : "Registrar trabalho"}
         </Button>
@@ -604,6 +607,7 @@ export function PagamentoForm({
       </div>
       <FieldError errors={[errors.root]} />
       <DialogFooter>
+        <FormDialogCancel disabled={isSubmitting} />
         <Button type="submit" disabled={isSubmitting || !escolhidos.length}>
           {isSubmitting ? "Registrando…" : "Registrar pagamento realizado"}
         </Button>
@@ -707,7 +711,7 @@ export function CorrigirEquipe({
                 disabled={isSubmitting}
                 onClick={() => setOpen(false)}
               >
-                Voltar
+                Cancelar
               </Button>
               <Button
                 type="submit"

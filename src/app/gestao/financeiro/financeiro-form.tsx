@@ -413,7 +413,7 @@ function FormBody({
       <FieldError errors={[errors.root]} />
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" disabled={isSubmitting} onClick={done}>
-          Voltar
+          Cancelar
         </Button>
         <Button type="submit" variant={acao === "pagar_excluir" ? "destructive" : "default"} disabled={isSubmitting}>
           {isSubmitting ? "Registrando…" : acao === "pagar_excluir" ? "Excluir conta" : "Confirmar"}

@@ -20,6 +20,7 @@ import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
+import { FormDialogCancel } from "@/components/form-dialog-cancel";
 import { CurrencyInput } from "../currency-input";
 import { operarGestao } from "../actions";
 
@@ -271,6 +272,7 @@ export function MovimentoForm({
       </fieldset>
       <FieldError errors={[errors.root]} />
       <DialogFooter>
+        <FormDialogCancel disabled={isSubmitting} />
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? (
             <Loader2 className="size-4 animate-spin" />

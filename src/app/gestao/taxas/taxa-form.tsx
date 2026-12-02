@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { DialogFooter } from "@/components/ui/dialog";
+import { FormDialogCancel } from "@/components/form-dialog-cancel";
 import { salvarTaxa } from "./actions";
 
 export function TaxaForm({
@@ -82,6 +83,7 @@ export function TaxaForm({
       </p>
       <FieldError errors={[errors.root]} />
       <DialogFooter>
+        <FormDialogCancel disabled={isSubmitting} />
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Salvando…" : "Salvar taxa"}
         </Button>

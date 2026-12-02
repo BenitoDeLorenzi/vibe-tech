@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { DialogFooter } from "@/components/ui/dialog";
+import { FormDialogCancel } from "@/components/form-dialog-cancel";
 import { CurrencyInput } from "../currency-input";
 import { inputClass as baseInputClass } from "../ui";
 import { operarGestao } from "../actions";
@@ -58,6 +59,7 @@ export function ProdutoForm({
   const form = useForm<ProdutoCampos>({
     defaultValues: {
       nome: produto?.nome ?? "",
+      fornecedor: produto?.fornecedor ?? "",
       categoria_id: produto?.categoria_id ?? "",
       unidade: produto?.unidade ?? "un",
       custo: String(produto?.custo ?? 0),
@@ -116,6 +118,7 @@ export function ProdutoForm({
       const result = await operarGestao("produto", {
         ...values,
         nome: values.nome.trim(),
+        fornecedor: values.fornecedor.trim(),
         minimo: controle ? values.minimo : "0",
         unidade_id: unidadeId,
         ...(produto
@@ -320,6 +323,7 @@ export function ProdutoForm({
           {margemErro && <p id={id + "margem-error"} role="alert" className="text-xs text-destructive">{margemErro}</p>}
         </Field>
         </div>
+        <div className="grid gap-4 sm:col-span-2 sm:grid-cols-[1fr_1fr_1.5fr]">
         <Field data-invalid={Boolean(errors.controlar_estoque)}>
           <FieldLabel htmlFor={id + "controlar_estoque"}>
             Controlar estoque
@@ -357,6 +361,17 @@ export function ProdutoForm({
           />
           {erro("minimo")}
         </Field>
+        <Field data-invalid={Boolean(errors.fornecedor)}>
+          <FieldLabel htmlFor={id + "fornecedor"}>Fornecedor</FieldLabel>
+          <Input
+            {...attrs("fornecedor")}
+            {...form.register("fornecedor")}
+            placeholder="Nome do fornecedor"
+            maxLength={120}
+          />
+          {erro("fornecedor")}
+        </Field>
+        </div>
         <Field
           className="sm:col-span-2"
           data-invalid={Boolean(errors.observacoes)}
@@ -381,6 +396,7 @@ export function ProdutoForm({
       </p>
       <FieldError errors={[errors.root]} />
       <DialogFooter>
+        <FormDialogCancel disabled={isSubmitting} />
         <Button type="submit" disabled={isSubmitting || Boolean(margemErro)}>
           {isSubmitting ? (
             <Loader2 className="size-4 animate-spin" />

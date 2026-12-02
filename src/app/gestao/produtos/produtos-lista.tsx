@@ -95,6 +95,7 @@ export function ProdutosLista({ produtos, categorias, unidadeId, gestor }: {
             </TableHead>}
             <TableHead>Produto</TableHead>
             <TableHead>Categoria</TableHead>
+            <TableHead>Fornecedor</TableHead>
             <TableHead>Estoque</TableHead>
             <TableHead className="text-right">Custo</TableHead>
             <TableHead className="text-right">Preço de venda</TableHead>
@@ -117,6 +118,7 @@ export function ProdutosLista({ produtos, categorias, unidadeId, gestor }: {
               <div className="text-xs text-muted-foreground">{codigoProduto(produto.codigo)} · {produto.unidade}</div>
             </TableCell>
             <TableCell>{produto.categoria}</TableCell>
+            <TableCell>{produto.fornecedor || "—"}</TableCell>
             <TableCell>{produto.controlar_estoque ? "Controlado" : "Não controla"}</TableCell>
             <TableCell className="text-right tabular-nums">{dinheiro(produto.custo)}</TableCell>
             <TableCell className="text-right tabular-nums">{produto.preco === null ? "Não informado" : dinheiro(produto.preco)}</TableCell>

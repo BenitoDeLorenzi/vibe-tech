@@ -4,6 +4,7 @@ import { useFormStatus } from "react-dom";
 import { formularioGestao } from "./actions";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
+import { FormDialogCancel } from "@/components/form-dialog-cancel";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -50,10 +51,15 @@ export function CadastroForm({
         </p>
       )}
       <DialogFooter>
+        <Cancel />
         <Submit label={label} />
       </DialogFooter>
     </form>
   );
+}
+function Cancel() {
+  const { pending } = useFormStatus();
+  return <FormDialogCancel disabled={pending} />;
 }
 function Submit({ label }: { label: string }) {
   const { pending } = useFormStatus();

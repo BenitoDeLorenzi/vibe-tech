@@ -1,5 +1,6 @@
 export type ProdutoCampos = {
   nome: string;
+  fornecedor: string;
   categoria_id: string;
   unidade: string;
   custo: string;
@@ -16,6 +17,8 @@ export function validarProduto(
   const nome = String(dados.nome ?? "").trim();
   if (nome.length < 2 || nome.length > 120)
     erros.nome = "Informe um nome entre 2 e 120 caracteres.";
+  if (String(dados.fornecedor ?? "").trim().length > 120)
+    erros.fornecedor = "Use no máximo 120 caracteres para o fornecedor.";
   if (
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
       String(dados.categoria_id ?? ""),

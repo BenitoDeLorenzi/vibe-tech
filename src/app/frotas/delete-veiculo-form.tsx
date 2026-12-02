@@ -5,6 +5,7 @@ import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
+import { FormDialogCancel } from "@/components/form-dialog-cancel";
 import { deleteVeiculo } from "./actions";
 
 type DeleteVeiculoFormProps = {
@@ -27,10 +28,16 @@ export function DeleteVeiculoForm({ id }: DeleteVeiculoFormProps) {
         </div>
       </div>
       <DialogFooter>
+        <CancelButton />
         <SubmitButton />
       </DialogFooter>
     </form>
   );
+}
+
+function CancelButton() {
+  const { pending } = useFormStatus();
+  return <FormDialogCancel disabled={pending} />;
 }
 
 function SubmitButton() {

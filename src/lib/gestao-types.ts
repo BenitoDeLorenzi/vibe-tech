@@ -22,6 +22,7 @@ export type Produto = {
   empresa_id: string;
   unidade_id: string;
   nome: string;
+  fornecedor: string;
   categoria: string;
   categoria_id: string;
   codigo: number;

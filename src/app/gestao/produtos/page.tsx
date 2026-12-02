@@ -1,4 +1,6 @@
-import { Package, CircleCheck } from "lucide-react";
+import { Package, CircleCheck, Download } from "lucide-react";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import {
   getGestaoContext,
   getProdutos,
@@ -35,7 +37,7 @@ export default async function ProdutosPage({
     (p) =>
       (!categoriaSelecionada || p.categoria_id === categoriaSelecionada) &&
       (!q ||
-        [p.nome, p.categoria, codigoProduto(p.codigo)]
+        [p.nome, p.categoria, p.fornecedor, codigoProduto(p.codigo)]
           .join(" ")
           .toLocaleLowerCase("pt-BR")
           .includes(q.trim().toLocaleLowerCase("pt-BR"))),
@@ -46,7 +48,7 @@ export default async function ProdutosPage({
       icon={Package}
       actions={
         <SearchToolbar
-          placeholder="Buscar nome, código ou categoria"
+          placeholder="Buscar nome, código, categoria ou fornecedor"
           query={q}
           clearHref={
             categoriaSelecionada
@@ -79,6 +81,16 @@ export default async function ProdutosPage({
               tone="success"
               value={produtos.filter((p) => p.ativo).length}
             />
+            {unidade && (
+              <Link
+                href="/api/gestao/produtos/pdf"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+                aria-label="Exportar todos os produtos em PDF"
+              >
+                <Download aria-hidden="true" className="size-4" />
+                <span className="hidden sm:inline">Exportar PDF</span>
+              </Link>
+            )}
           </>
         }
       >
