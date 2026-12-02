@@ -87,8 +87,8 @@ function DialogContent({
           <DrawerFooterTargetContext.Provider value={footerTarget}>
             <div ref={setHeaderTarget} className="shrink-0 empty:hidden" />
             <div data-slot="dialog-content" className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain p-4", className)}>
-              {children}
               {showCloseButton && <DrawerClose data-slot="dialog-close" render={<Button variant="ghost" size="icon-sm" className="absolute right-3 top-3 z-10" aria-label="Fechar" />}><XIcon className="size-4" /></DrawerClose>}
+              {children}
             </div>
             <div ref={setFooterTarget} className="shrink-0 empty:hidden" />
           </DrawerFooterTargetContext.Provider>
@@ -107,7 +107,6 @@ function DialogContent({
         )}
         {...props}
       >
-        {children}
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
@@ -124,6 +123,7 @@ function DialogContent({
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}
+        {children}
       </DialogPrimitive.Popup>
     </DialogPortal>
   )
