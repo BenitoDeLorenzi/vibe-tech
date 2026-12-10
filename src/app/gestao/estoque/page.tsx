@@ -49,9 +49,10 @@ export default async function EstoquePage({
   const novo =
     gestor && unidade && produtos.length ? (
       <GestaoDialog
+        wide
         title="Nova movimentação"
         label="Nova movimentação"
-        description="Registre entradas, perdas e ajustes com o motivo da operação."
+        description="Movimente vários produtos de uma vez, com custo e fornecedor da compra quando necessário."
       >
         <MovimentoForm unidadeId={unidade.id} produtos={produtos} />
       </GestaoDialog>

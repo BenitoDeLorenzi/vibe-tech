@@ -97,7 +97,7 @@ export function ProdutosLista({ produtos, categorias, unidadeId, gestor }: {
             <TableHead>Categoria</TableHead>
             <TableHead>Fornecedor</TableHead>
             <TableHead>Estoque</TableHead>
-            <TableHead className="text-right">Custo</TableHead>
+            <TableHead className="text-right">Custo médio</TableHead>
             <TableHead className="text-right">Preço de venda</TableHead>
             <TableHead className="text-right">Margem</TableHead>
             <TableHead>Situação</TableHead>

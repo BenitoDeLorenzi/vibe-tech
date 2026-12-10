@@ -30,7 +30,7 @@ export async function GET() {
   const altura = 595.28;
   const margem = 38;
   const colunas = [38, 110, 318, 442, 512, 584, 661, 723];
-  const cabecalhos = ["Código", "Produto", "Fornecedor", "Estoque", "Custo", "Preço", "Margem", "Situação"];
+  const cabecalhos = ["Código", "Produto", "Fornecedor", "Estoque", "C. médio", "Preço", "Margem", "Situação"];
   const limites = [68, 198, 112, 62, 64, 68, 54, 75];
   const data = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short" }).format(new Date());
 

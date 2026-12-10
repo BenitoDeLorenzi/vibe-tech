@@ -132,7 +132,7 @@ export async function getMovimentos() {
     .select("*")
     .eq("unidade_id", unidade.id)
     .order("created_at", { ascending: false })
-    .limit(100);
+    .limit(1000);
   if (error) throw new Error("Não foi possível carregar as movimentações.");
   return data as Movimento[];
 }

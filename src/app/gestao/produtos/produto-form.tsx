@@ -250,7 +250,7 @@ export function ProdutoForm({
         </Field>
         <div className="grid gap-4 sm:col-span-2 sm:grid-cols-3">
         <Field data-invalid={Boolean(errors.custo)}>
-          <FieldLabel htmlFor={id + "custo"}>Custo unitário</FieldLabel>
+          <FieldLabel htmlFor={id + "custo"}>Custo atual / médio</FieldLabel>
           <Controller
             name="custo"
             control={form.control}

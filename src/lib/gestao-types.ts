@@ -75,6 +75,12 @@ export type Fechamento = {
   confirmado_em: string | null;
 };
 export type Movimento = {
+  lote_id: string | null;
+  fornecedor: string | null;
+  saldo_antes: number | null;
+  saldo_depois: number | null;
+  custo_medio_antes: number | null;
+  custo_medio_depois: number | null;
   estorno_de: string | null;
   estornado_em: string | null;
   estornado_por: string | null;

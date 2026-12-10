@@ -34,7 +34,7 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
-import { Input } from "@/components/ui/input";
+import { SearchToolbarInput } from "./search-toolbar-input";
 export const inputClass =
   "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50";
 export function Field({
@@ -263,12 +263,7 @@ export function SearchToolbar({
       <form className="hidden min-w-0 shrink-0 gap-2 xl:flex">
         <div className="relative w-[320px] min-w-0">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            className="h-9 pl-9"
-            name="q"
-            placeholder={placeholder}
-            defaultValue={query}
-          />
+          <SearchToolbarInput key={query ?? ""} initialValue={query ?? ""} placeholder={placeholder} />
         </div>
         {Object.entries(hidden ?? {}).map(([key, value]) => (
           <input key={key} name={key} value={value} type="hidden" />

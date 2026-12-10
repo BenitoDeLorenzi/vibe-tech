@@ -72,6 +72,52 @@ export async function estornarMovimento(
   revalidatePath("/gestao", "layout");
   return { success: "Movimentação estornada. O histórico foi preservado." };
 }
+
+export async function registrarMovimentacaoLote(dados: {
+  unidadeId: string;
+  loteId: string;
+  tipo: "entrada" | "perda" | "consumo" | "ajuste";
+  motivo: string;
+  fornecedor: string;
+  itens: { produto_id: string; quantidade: string; custo_unitario: string }[];
+}): Promise<GestaoState> {
+  const profile = await requireUserProfile();
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!dados || typeof dados !== "object" || typeof dados.motivo !== "string" ||
+      typeof dados.fornecedor !== "string" || !Array.isArray(dados.itens))
+    return { error: "Dados da movimentação inválidos." };
+  const { unidade, gestor } = await getGestaoContext();
+  if (!gestor || unidade?.id !== dados.unidadeId)
+    return { error: "Você não tem permissão para movimentar este estoque." };
+  const itens = dados.itens;
+  if (!uuid.test(dados.loteId) || !["entrada", "perda", "consumo", "ajuste"].includes(dados.tipo) ||
+      dados.motivo.trim().length < 3 || dados.motivo.trim().length > 500 ||
+      dados.fornecedor.trim().length > 120 ||
+      (dados.tipo !== "entrada" && !!dados.fornecedor.trim()) ||
+      !itens.length || itens.length > 100 ||
+      itens.some((item) => !item || typeof item.produto_id !== "string" || typeof item.quantidade !== "string" || typeof item.custo_unitario !== "string" || !uuid.test(item.produto_id) ||
+        !/^-?\d+(\.\d{1,3})?$/.test(item.quantidade) ||
+        Number(item.quantidade) === 0 || Math.abs(Number(item.quantidade)) > 999999999 ||
+        (dados.tipo !== "ajuste" && Number(item.quantidade) < 0) ||
+        (item.custo_unitario !== "" &&
+          (dados.tipo !== "entrada" || !/^\d+(\.\d{1,2})?$/.test(item.custo_unitario) ||
+           Number(item.custo_unitario) >= 1e9))) ||
+      new Set(itens.map((item) => item.produto_id)).size !== itens.length) {
+    return { error: "Confira o motivo, o fornecedor e os itens da movimentação." };
+  }
+  const { error } = await createSupabaseServerClient().rpc("gestao_registrar_movimentacao_lote", {
+    p_ator: profile.id,
+    p_unidade: dados.unidadeId,
+    p_lote: dados.loteId,
+    p_tipo: dados.tipo,
+    p_motivo: dados.motivo.trim(),
+    p_fornecedor: dados.fornecedor.trim() || null,
+    p_itens: itens,
+  });
+  if (error) return { error: error.code === "P0001" ? error.message : "Não foi possível registrar a movimentação. Tente novamente." };
+  revalidatePath("/gestao", "layout");
+  return { success: `${itens.length} produto${itens.length === 1 ? "" : "s"} movimentado${itens.length === 1 ? "" : "s"}.` };
+}
 export async function excluirProduto(
   unidadeId: string,
   produtoId: string,

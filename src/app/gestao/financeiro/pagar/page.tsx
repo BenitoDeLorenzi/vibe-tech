@@ -75,7 +75,9 @@ export default async function PagarPage({
               ? !p.cancelada && pendentePagar(p) === 0
               : p.cancelada)),
     )
-    .sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+    .sort((a, b) => calendario
+      ? a.vencimento.localeCompare(b.vencimento)
+      : b.vencimento.localeCompare(a.vencimento));
   const lista = dia && !calendario ? rows.filter((p) => p.vencimento === dia) : rows;
   const queryBase = new URLSearchParams({
     mes: String(mes), ano: String(ano),

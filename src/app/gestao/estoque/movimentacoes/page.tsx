@@ -46,7 +46,7 @@ export default async function MovimentacoesPage({
   const filtrados = movimentos.filter(
     (m) =>
       !q ||
-      [nomes.get(m.produto_id), m.motivo, m.tipo]
+      [nomes.get(m.produto_id), m.motivo, m.tipo, m.fornecedor]
         .join(" ")
         .toLocaleLowerCase("pt-BR")
         .includes(q.trim().toLocaleLowerCase("pt-BR")),
@@ -57,7 +57,7 @@ export default async function MovimentacoesPage({
       icon={ArrowLeftRight}
       actions={
         <SearchToolbar
-          placeholder="Buscar movimentação"
+          placeholder="Buscar produto, motivo ou fornecedor"
           query={q}
           clearHref="/gestao/estoque/movimentacoes"
         >
@@ -76,7 +76,7 @@ export default async function MovimentacoesPage({
     >
       <Panel
         title="Histórico de movimentações"
-        description="Últimos 100 registros de entrada, saída e estorno do estabelecimento."
+        description="Últimos 1.000 registros de entrada, saída e estorno. Cada produto movimentado tem seu próprio registro."
         icon={ArrowLeftRight}
         metrics={
           <MetricBadge
@@ -105,6 +105,8 @@ export default async function MovimentacoesPage({
                     "Quantidade",
                     "Custo unitário",
                     "Custo total",
+                    "Custo médio",
+                    "Fornecedor",
                     "Motivo",
                     "Situação",
                   ].map((t) => (
@@ -164,8 +166,15 @@ export default async function MovimentacoesPage({
                     <TableCell className="text-right tabular-nums">
                       {m.custo_total == null ? "—" : dinheiro(m.custo_total)}
                     </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {m.custo_medio_antes == null || m.custo_medio_depois == null
+                        ? "—"
+                        : `${dinheiro(m.custo_medio_antes)} → ${dinheiro(m.custo_medio_depois)}`}
+                    </TableCell>
+                    <TableCell>{m.fornecedor || "—"}</TableCell>
                     <TableCell className="max-w-md whitespace-normal text-muted-foreground">
                       {m.motivo}
+                      {m.lote_id && <div className="mt-1 text-xs">Lote {m.lote_id.slice(0, 8)}</div>}
                       {m.estorno_de && (
                         <div className="mt-1 text-xs">
                           Estorno do registro {m.estorno_de.slice(0, 8)}
