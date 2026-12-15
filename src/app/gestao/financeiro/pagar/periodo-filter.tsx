@@ -37,7 +37,7 @@ export function PeriodoPagarFilter({ mes, ano, anos, categorias, categoria }: {
     router.push(`/gestao/financeiro/pagar?${params.toString()}`, { scroll: false });
   }
 
-  return <div className="mb-4 flex flex-wrap items-center gap-2">
+  return <div className="flex flex-wrap items-center gap-2">
     <div className="flex items-center gap-1" aria-label="Vencimento">
     <Button type="button" variant="outline" size="icon-sm" aria-label="Mês anterior"
       onClick={() => atualizar("periodo", new Date(ano, mes - 2, 1))}>

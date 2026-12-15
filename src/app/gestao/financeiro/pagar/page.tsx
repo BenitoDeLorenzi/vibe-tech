@@ -25,7 +25,7 @@ import { Panel, ListBadge, Empty, MetricBadge, SearchToolbar } from "../../ui";
 import { FinanceiroForm } from "../financeiro-form";
 import { ContaActions } from "./conta-actions";
 import { PeriodoPagarFilter } from "./periodo-filter";
-import { CalendarioContas } from "./calendario-contas";
+import { CalendarioContas, LegendaCalendarioContas } from "./calendario-contas";
 export default async function PagarPage({
   searchParams,
 }: {
@@ -146,7 +146,6 @@ export default async function PagarPage({
       ) : (
         <Panel
           title="Compromissos da empresa"
-          description="O saldo só é movimentado quando o pagamento é registrado. Os saldos da equipe continuam no cadastro dos colaboradores."
           icon={Receipt}
           metrics={
             <>
@@ -174,9 +173,10 @@ export default async function PagarPage({
             </>
           }
         >
-          <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="mb-3 flex flex-wrap items-center gap-3">
             <PeriodoPagarFilter mes={mes} ano={ano} anos={anos} categorias={categorias} categoria={categoria} />
-            <div className="mb-4 ml-auto flex shrink-0 gap-1 rounded-lg bg-muted p-1" aria-label="Visualização das contas">
+            {calendario && <div className="ml-auto"><LegendaCalendarioContas /></div>}
+            <div className="ml-auto flex shrink-0 gap-1 rounded-lg bg-muted p-1" aria-label="Visualização das contas">
               <Link href={`/gestao/financeiro/pagar?${queryBase}`} className={buttonVariants({ variant: calendario ? "default" : "ghost", size: "sm", className: "h-8 gap-1.5 px-2.5" })} aria-current={calendario ? "page" : undefined}><CalendarDays className="size-4" />Calendário</Link>
               <Link href={`/gestao/financeiro/pagar?${queryBase}&visualizacao=lista`} className={buttonVariants({ variant: calendario ? "ghost" : "default", size: "sm", className: "h-8 gap-1.5 px-2.5" })} aria-current={!calendario ? "page" : undefined}><List className="size-4" />Lista</Link>
             </div>
