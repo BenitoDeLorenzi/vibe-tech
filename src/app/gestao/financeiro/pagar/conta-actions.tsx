@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { MoreHorizontal, History, Wallet, Send, Trash2, Pencil } from "lucide-react";
+import { MoreHorizontal, History, Wallet, Send, Trash2, Pencil, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -24,6 +24,7 @@ export function ContaActions({
   categorias,
   podeEditarTodas,
   calendarLabel,
+  calendarCardName,
   calendarClassName,
 }: {
   conta: ContaPagar;
@@ -34,6 +35,7 @@ export function ContaActions({
   categorias: CategoriaFinanceira[];
   podeEditarTodas: boolean;
   calendarLabel?: string;
+  calendarCardName?: string;
   calendarClassName?: string;
 }) {
   const [acao, setAcao] = useState<
@@ -60,12 +62,18 @@ export function ContaActions({
               ref={trigger}
               variant="ghost"
               size={calendarLabel ? "sm" : "icon-sm"}
-              className={calendarClassName}
-              aria-label={`Ações de ${conta.descricao}`}
+              className={`${calendarClassName ?? ""} ${calendarCardName ? "flex-col items-start gap-0" : ""}`}
+              aria-label={`Ações de ${conta.descricao}${calendarCardName ? `, cartão ${calendarCardName}` : ""}`}
             />
           }
         >
-          {calendarLabel ? calendarLabel : <MoreHorizontal className="size-4" />}
+          {calendarLabel ? <>
+            <span className="block w-full truncate text-left">{calendarLabel}</span>
+            {calendarCardName && <span className="flex w-full min-w-0 items-center gap-1 text-[10px] font-normal opacity-80">
+              <CreditCard className="size-3 shrink-0" aria-hidden="true" />
+              <span className="truncate">{calendarCardName}</span>
+            </span>}
+          </> : <MoreHorizontal className="size-4" />}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
           {podeEditar && <DropdownMenuItem onClick={() => abrir("editar")}>

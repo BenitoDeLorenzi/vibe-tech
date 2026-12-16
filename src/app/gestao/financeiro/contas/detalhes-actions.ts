@@ -33,7 +33,7 @@ export async function listarDetalhesFinanceiros(tipo: "conta" | "cartao", id: st
   if (tipo === "conta") {
     const { data, count, error } = await db.from("gestao_fin_movimentos")
       .select("id,data,descricao,valor,tipo,estornado", { count: "exact" })
-      .eq("unidade_id", unidade.id).eq("conta_id", id)
+      .eq("unidade_id", unidade.id).eq("conta_id", id).eq("estornado", false)
       .order("data", { ascending: false }).order("id", { ascending: false })
       .range(inicio, inicio + 19);
     if (error) return { itens: [], total: 0, erro: "Não foi possível carregar o extrato." };

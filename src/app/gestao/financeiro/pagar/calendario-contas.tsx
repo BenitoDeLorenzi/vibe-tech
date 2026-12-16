@@ -28,6 +28,9 @@ export function CalendarioContas({ ano, mes, contas, hoje, fin, parcelasPorGrupo
   }
 
   function evento(conta: ContaPagar) {
+    const nomeCartao = conta.cartao_id
+      ? fin.cartoes.find((cartao) => cartao.id === conta.cartao_id)?.nome ?? "Cartão de crédito"
+      : undefined;
     const saldo = pendentePagar(conta);
     const solicitado = valorReservado(fin.solicitacoes, undefined, conta.id);
     const livre = Math.max(0, Math.round((saldo - solicitado) * 100)) / 100;
@@ -39,13 +42,14 @@ export function CalendarioContas({ ano, mes, contas, hoje, fin, parcelasPorGrupo
         : conta.vencimento < hoje
           ? "border-destructive bg-destructive/5 text-foreground"
           : "border-primary bg-primary/5 text-foreground";
-    return <div key={conta.id} title={`${conta.descricao} · ${dinheiro(Number(conta.valor))}`}>
+    return <div key={conta.id} title={`${conta.descricao} · ${dinheiro(Number(conta.valor))}${nomeCartao ? ` · Cartão: ${nomeCartao}` : ""}`}>
       <ContaActions conta={conta} contas={fin.contas} livre={livre} solicitado={solicitado}
         categorias={fin.categorias} parcelas={parcelas}
         podeEditarTodas={Boolean(conta.parcelamento_id && parcelas.length === conta.parcelas_total && parcelas.every((parcela) =>
           !parcela.cancelada && !parcela.fechamento_id && Number(parcela.pago) === 0 &&
           !fin.solicitacoes.some((solicitacao) => solicitacao.pagar_id === parcela.id)))}
         calendarLabel={`${conta.descricao} · ${dinheiro(Number(conta.valor))}`}
+        calendarCardName={nomeCartao}
         calendarClassName={`h-auto w-full min-w-0 justify-start truncate rounded-md border-l-[3px] px-1.5 py-0.5 text-[11px] leading-4 font-medium shadow-xs transition-all hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring ${cor}`}
       />
     </div>;

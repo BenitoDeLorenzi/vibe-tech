@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { forbidden } from "next/navigation";
-import { Receipt, Clock, CheckCheck, CircleAlert, Ban, CalendarDays, List } from "lucide-react";
+import { Receipt, Clock, CheckCheck, CircleAlert, Ban, CalendarDays, List, CreditCard } from "lucide-react";
 import { getGestaoContext } from "@/lib/gestao-data";
 import { getFinanceiroData } from "@/lib/gestao-contas-data";
 import {
@@ -45,12 +45,13 @@ export default async function PagarPage({
   const ultimoAno = Math.max(anoAtual + 1, ano, ...anosEncontrados);
   const anos = Array.from({ length: ultimoAno - primeiroAno + 1 }, (_, index) => ultimoAno - index);
   const periodo = `${ano}-${String(mes).padStart(2, "0")}`;
-  const calendario = params.visualizacao !== "lista";
+  const todasVencidas = params.status === "vencidas";
+  const calendario = !todasVencidas && params.visualizacao !== "lista";
   const dia = /^\d{4}-\d{2}-\d{2}$/.test(params.dia ?? "") && params.dia?.startsWith(`${periodo}-`) ? params.dia : undefined;
   const categorias = [...new Set([...fin.categorias.filter((c) => c.nome !== "Fechamento").map((c) => c.nome), ...fin.pagar.map((p) => p.categoria)])].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const categoria = categorias.includes(params.categoria ?? "") ? params.categoria : undefined;
   const contasDoMes = fin.pagar.filter((p) =>
-    p.vencimento.startsWith(periodo) && (!params.cartao || p.cartao_id === params.cartao),
+    (todasVencidas || p.vencimento.startsWith(periodo)) && (!params.cartao || p.cartao_id === params.cartao),
   );
   const parcelasPorGrupo = new Map<string, typeof fin.pagar>();
   for (const conta of fin.pagar) {
@@ -71,6 +72,8 @@ export default async function PagarPage({
         (!params.status ||
           (params.status === "pendentes"
             ? pendentePagar(p) > 0
+            : params.status === "vencidas"
+              ? p.vencimento < hoje && pendentePagar(p) > 0
             : params.status === "pagas"
               ? !p.cancelada && pendentePagar(p) === 0
               : p.cancelada)),
@@ -150,7 +153,7 @@ export default async function PagarPage({
           metrics={
             <>
               <MetricBadge
-                label="em aberto"
+                label={todasVencidas ? "vencido em aberto" : "em aberto"}
                 value={dinheiro(
                   contasDoMes.reduce(
                     (s, p) => s + Math.round(pendentePagar(p) * 100),
@@ -174,12 +177,14 @@ export default async function PagarPage({
           }
         >
           <div className="mb-3 flex flex-wrap items-center gap-3">
-            <PeriodoPagarFilter mes={mes} ano={ano} anos={anos} categorias={categorias} categoria={categoria} />
-            {calendario && <div className="ml-auto"><LegendaCalendarioContas /></div>}
-            <div className="ml-auto flex shrink-0 gap-1 rounded-lg bg-muted p-1" aria-label="Visualização das contas">
+            {todasVencidas
+              ? <div className="mb-4 flex items-center gap-3 text-sm"><span className="font-medium">Vencidas em todos os meses</span><Link href="/gestao/financeiro/pagar?visualizacao=lista" className="text-primary hover:underline">Voltar ao mês atual</Link></div>
+              : <PeriodoPagarFilter mes={mes} ano={ano} anos={anos} categorias={categorias} categoria={categoria} />}
+            {calendario && !todasVencidas && <div className="ml-auto"><LegendaCalendarioContas /></div>}
+            {!todasVencidas && <div className="ml-auto flex shrink-0 gap-1 rounded-lg bg-muted p-1" aria-label="Visualização das contas">
               <Link href={`/gestao/financeiro/pagar?${queryBase}`} className={buttonVariants({ variant: calendario ? "default" : "ghost", size: "sm", className: "h-8 gap-1.5 px-2.5" })} aria-current={calendario ? "page" : undefined}><CalendarDays className="size-4" />Calendário</Link>
               <Link href={`/gestao/financeiro/pagar?${queryBase}&visualizacao=lista`} className={buttonVariants({ variant: calendario ? "ghost" : "default", size: "sm", className: "h-8 gap-1.5 px-2.5" })} aria-current={!calendario ? "page" : undefined}><List className="size-4" />Lista</Link>
-            </div>
+            </div>}
           </div>
           {params.cartao && <div className="mb-3 flex items-center justify-between gap-2 text-sm">
             <span>Cartão: {fin.cartoes.find((c) => c.id === params.cartao)?.nome ?? "Cartão selecionado"}</span>
@@ -216,9 +221,10 @@ export default async function PagarPage({
                     <TableCell>
                       <div className="font-medium">{p.descricao}</div>
                       {p.fornecedor && <div className="text-xs text-muted-foreground">{p.fornecedor}</div>}
-                      {p.parcelamento_id && <div className="text-xs text-muted-foreground">
-                        Parcela {p.parcela_numero}/{p.parcelas_total}
-                        {p.cartao_id && ` · ${fin.cartoes.find((c) => c.id === p.cartao_id)?.nome ?? "Cartão de crédito"}`}
+                      {p.parcelamento_id && <div className="text-xs text-muted-foreground">Parcela {p.parcela_numero}/{p.parcelas_total}</div>}
+                      {p.cartao_id && <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <CreditCard className="size-3 shrink-0" aria-hidden="true" />
+                        <span>Cartão · {fin.cartoes.find((c) => c.id === p.cartao_id)?.nome ?? "Cartão de crédito"}</span>
                       </div>}
                       {p.observacoes && (
                         <p
@@ -264,11 +270,9 @@ export default async function PagarPage({
                           ? "Cancelada"
                           : !saldo
                             ? "Paga"
-                            : Number(p.pago) > 0
-                              ? "Parcialmente paga"
-                              : p.vencimento < hoje
-                                ? "Vencida"
-                                : "Em aberto"}
+                            : p.vencimento < hoje
+                              ? Number(p.pago) > 0 ? "Vencida · pagamento parcial" : "Vencida"
+                              : Number(p.pago) > 0 ? "Parcialmente paga" : "Em aberto"}
                       </ListBadge>
                       {solicitado > 0 && (
                         <Link

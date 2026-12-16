@@ -1,4 +1,5 @@
 import { forbidden } from "next/navigation";
+import Link from "next/link";
 import { Wallet, Landmark, CreditCard, Clock, TrendingUp, TrendingDown, Receipt } from "lucide-react";
 import { getGestaoContext } from "@/lib/gestao-data";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
@@ -94,7 +95,7 @@ export default async function ContasPage({ searchParams }: { searchParams: Promi
                 tone: saldoTotal < 0 ? "text-destructive" : "text-emerald-700 dark:text-emerald-400",
               },
             ].map(({ title, value, icon: Icon, detail, tone }) => (
-              <Card key={title} size="sm" className="min-w-0 gap-2">
+              <Card key={title} size="sm" className={`relative min-w-0 gap-2 ${title === "Vencido" ? "transition-colors hover:bg-muted/50" : ""}`}>
                 <CardHeader>
                   <CardTitle className="flex min-w-0 items-center gap-2 text-xs font-medium">
                     <Icon className={`size-3.5 shrink-0 ${tone}`} />
@@ -105,6 +106,7 @@ export default async function ContasPage({ searchParams }: { searchParams: Promi
                   <div className={`text-xl font-semibold tabular-nums ${tone}`}>{dinheiro(value)}</div>
                   <p className="mt-1 text-[11px] leading-tight text-muted-foreground">{detail}</p>
                 </CardContent>
+                {title === "Vencido" && <Link href="/gestao/financeiro/pagar?status=vencidas&visualizacao=lista" className="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" aria-label="Ver todas as contas vencidas" />}
               </Card>
             ))}
           </div>

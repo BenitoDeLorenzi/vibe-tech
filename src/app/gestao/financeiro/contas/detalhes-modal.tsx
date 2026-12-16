@@ -59,7 +59,7 @@ export function DetalhesModal({ tipo, id, nome, valor }: {
     <DialogContent className="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>{nome}</DialogTitle>
-        <DialogDescription>{tipo === "conta" ? "Lançamentos desta conta" : "Parcelas deste cartão"} · {dinheiro(valor)}</DialogDescription>
+        <DialogDescription>{tipo === "conta" ? "Lançamentos ativos desta conta" : "Parcelas deste cartão"} · {dinheiro(valor)}</DialogDescription>
       </DialogHeader>
       <div className="max-h-[52dvh] min-h-20 space-y-2 overflow-y-auto pr-1">
         {itens.map((item) => <div key={item.id} className={`flex items-start justify-between gap-3 rounded-lg border px-3 py-2 ${item.estornado ? "opacity-55" : ""}`}>
