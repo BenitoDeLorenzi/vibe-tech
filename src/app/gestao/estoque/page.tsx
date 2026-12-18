@@ -13,6 +13,8 @@ import {
   ordenarAlertasEstoque,
 } from "@/lib/gestao-estoque-alertas";
 import { EstoqueStatus } from "./estoque-status";
+import { EstoqueFilters } from "./estoque-filters";
+import { ExportarProdutosDialog } from "../produtos/exportar-produtos-dialog";
 
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -32,24 +34,31 @@ import { Empty, Panel, GestaoDialog, MetricBadge, SearchToolbar } from "../ui";
 export default async function EstoquePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; limite?: string }>;
+  searchParams: Promise<{ q?: string; categoria?: string; saldo?: string; limite?: string }>;
 }) {
   const { unidade, gestor } = await getGestaoContext();
-  const { q, limite } = await searchParams;
+  const { q, categoria, saldo, limite } = await searchParams;
   const produtos = (await getProdutos()).filter((p) => p.controlar_estoque);
+  const categorias = [...new Map(produtos.map((p) => [p.categoria_id, { id: p.categoria_id, nome: p.categoria || "Sem categoria" }])).values()]
+    .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  const categoriaSelecionada = categorias.some((item) => item.id === categoria) ? categoria : undefined;
+  const saldoSelecionado = saldo === "com" || saldo === "sem" ? saldo : undefined;
   const filtrados = produtos
     .filter(
       (p) =>
-        !q ||
-        p.nome
+        (!categoriaSelecionada || p.categoria_id === categoriaSelecionada) &&
+        (saldoSelecionado !== "com" || p.saldo > 0) &&
+        (saldoSelecionado !== "sem" || p.saldo <= 0) &&
+        (!q || p.nome
           .toLocaleLowerCase("pt-BR")
-          .includes(q.trim().toLocaleLowerCase("pt-BR")),
+          .includes(q.trim().toLocaleLowerCase("pt-BR"))),
     )
     .sort(ordenarAlertasEstoque);
   const novo =
     gestor && unidade && produtos.length ? (
       <GestaoDialog
         wide
+        contained
         title="Nova movimentação"
         label="Nova movimentação"
         description="Movimente vários produtos de uma vez, com custo e fornecedor da compra quando necessário."
@@ -65,19 +74,18 @@ export default async function EstoquePage({
         <SearchToolbar
           placeholder="Buscar produto"
           query={q}
-          clearHref="/gestao/estoque"
+          clearHref={`/gestao/estoque?${new URLSearchParams({
+            ...(categoriaSelecionada ? { categoria: categoriaSelecionada } : {}),
+            ...(saldoSelecionado ? { saldo: saldoSelecionado } : {}),
+          })}`}
+          hidden={{
+            ...(categoriaSelecionada ? { categoria: categoriaSelecionada } : {}),
+            ...(saldoSelecionado ? { saldo: saldoSelecionado } : {}),
+          }}
         >
-          <Link
-            href="/gestao/estoque/movimentacoes"
-            aria-label="Histórico de movimentações"
-            className={buttonVariants({
-              variant: "outline",
-              className: "h-9 gap-2",
-            })}
-          >
-            <History className="size-4" />
-            <span className="hidden lg:inline">Histórico</span>
-          </Link>
+          <div className="hidden xl:block">
+            <EstoqueFilters categorias={categorias} categoria={categoriaSelecionada} saldo={saldoSelecionado} />
+          </div>
           {novo}
         </SearchToolbar>
       }
@@ -111,9 +119,17 @@ export default async function EstoquePage({
                   .length
               }
             />
+            <Link href="/gestao/estoque/movimentacoes" className={buttonVariants({ variant: "outline", size: "sm" })} aria-label="Histórico de movimentações">
+              <History aria-hidden="true" className="size-4" />
+              <span className="hidden sm:inline">Histórico</span>
+            </Link>
+            {unidade && <ExportarProdutosDialog categorias={categorias} tipo="estoque" />}
           </>
         }
       >
+        <div className="mb-3 xl:hidden">
+          <EstoqueFilters categorias={categorias} categoria={categoriaSelecionada} saldo={saldoSelecionado} />
+        </div>
         {filtrados.length ? (
           <>
           <div className="overflow-hidden rounded-lg border">
@@ -158,13 +174,13 @@ export default async function EstoquePage({
           </>
         ) : (
           <Empty
-            title={q ? "Nenhum produto encontrado" : "Prepare seu estoque"}
+            title={q || categoriaSelecionada || saldoSelecionado ? "Nenhum produto encontrado" : "Prepare seu estoque"}
             description={
-              q
-                ? "Ajuste os termos da busca."
+              q || categoriaSelecionada || saldoSelecionado
+                ? "Ajuste a busca ou os filtros."
                 : "Cadastre os produtos antes de registrar entradas e saídas."
             }
-            href={q ? undefined : "/gestao/produtos"}
+            href={q || categoriaSelecionada || saldoSelecionado ? undefined : "/gestao/produtos"}
             action="Ir para produtos"
           />
         )}

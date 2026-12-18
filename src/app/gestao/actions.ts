@@ -82,7 +82,7 @@ export async function registrarMovimentacaoLote(dados: {
   itens: { produto_id: string; quantidade: string; custo_unitario: string }[];
 }): Promise<GestaoState> {
   const profile = await requireUserProfile();
-  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!dados || typeof dados !== "object" || typeof dados.motivo !== "string" ||
       typeof dados.fornecedor !== "string" || !Array.isArray(dados.itens))
     return { error: "Dados da movimentação inválidos." };

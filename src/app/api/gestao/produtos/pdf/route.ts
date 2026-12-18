@@ -8,7 +8,7 @@ const azul = rgb(0.06, 0.17, 0.22);
 const cinza = rgb(0.40, 0.45, 0.48);
 const linha = rgb(0.86, 0.89, 0.90);
 
-export async function GET() {
+export async function GET(request: Request) {
   const [{ unidade, empresa }, produtos] = await Promise.all([
     getGestaoContext(),
     getProdutos(),
@@ -16,8 +16,17 @@ export async function GET() {
   if (!unidade || !empresa) {
     return new Response("Estabelecimento não encontrado.", { status: 404 });
   }
+  const parametros = new URL(request.url).searchParams;
+  const categorias = parametros.getAll("categoria");
+  if (categorias.some((id) => !produtos.some((produto) => produto.categoria_id === id))) {
+    return new Response("Categoria não encontrada.", { status: 400 });
+  }
+  const incluirCusto = parametros.get("custo") !== "0";
+  const selecionados = categorias.length
+    ? produtos.filter((produto) => categorias.includes(produto.categoria_id))
+    : produtos;
   const identificacao = `${empresa.nome}  ·  ${unidade.nome}`;
-  const ordenados = [...produtos].sort((a, b) =>
+  const ordenados = [...selecionados].sort((a, b) =>
     a.categoria.localeCompare(b.categoria, "pt-BR", { sensitivity: "base" }) ||
     a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }) ||
     a.codigo - b.codigo,
@@ -29,9 +38,11 @@ export async function GET() {
   const largura = 841.89;
   const altura = 595.28;
   const margem = 38;
-  const colunas = [38, 110, 318, 442, 512, 584, 661, 723];
-  const cabecalhos = ["Código", "Produto", "Fornecedor", "Estoque", "C. médio", "Preço", "Margem", "Situação"];
-  const limites = [68, 198, 112, 62, 64, 68, 54, 75];
+  const colunas = incluirCusto ? [38, 110, 318, 442, 512, 584, 661, 723] : [38, 110, 355, 505, 615, 723];
+  const cabecalhos = incluirCusto
+    ? ["Código", "Produto", "Fornecedor", "Estoque", "C. médio", "Preço", "Margem", "Situação"]
+    : ["Código", "Produto", "Fornecedor", "Estoque", "Preço", "Situação"];
+  const limites = incluirCusto ? [68, 198, 112, 62, 64, 68, 54, 75] : [68, 235, 140, 100, 98, 75];
   const data = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short" }).format(new Date());
 
   function ajustar(texto: string, limite: number, tamanho: number, fonte = regular) {
@@ -50,7 +61,7 @@ export async function GET() {
     pagina.drawText(ajustar(identificacao, largura - margem * 2, 10), {
       x: margem, y: altura - 92, size: 10, font: regular, color: cinza,
     });
-    pagina.drawText(`Gerado em ${data}  ·  ${produtos.length} produto(s)`, {
+    pagina.drawText(`Gerado em ${data}  ·  ${selecionados.length} produto(s)`, {
       x: margem, y: altura - 109, size: 9, font: regular, color: cinza,
     });
     pagina.drawRectangle({ x: margem, y: altura - 145, width: largura - margem * 2, height: 24, color: azul });
@@ -91,9 +102,9 @@ export async function GET() {
       produto.nome,
       produto.fornecedor || "-",
       produto.controlar_estoque ? "Controlado" : "Não controla",
-      dinheiro(custo),
+      ...(incluirCusto ? [dinheiro(custo)] : []),
       produto.preco == null ? "-" : dinheiro(preco),
-      margemPercentual,
+      ...(incluirCusto ? [margemPercentual] : []),
       produto.ativo ? "Ativo" : "Inativo",
     ];
     valores.forEach((valor, coluna) => {

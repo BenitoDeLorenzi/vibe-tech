@@ -170,6 +170,7 @@ export function GestaoDialog({
   label,
   children,
   wide,
+  contained = false,
   defaultOpen = false,
   editing = false,
 }: {
@@ -179,6 +180,7 @@ export function GestaoDialog({
   label: string;
   children: ReactNode;
   wide?: boolean;
+  contained?: boolean;
   defaultOpen?: boolean;
   editing?: boolean;
 }) {
@@ -232,7 +234,7 @@ export function GestaoDialog({
           <span className="sr-only sm:hidden">{label}</span>
         </DialogTrigger>
       )}
-      <DialogContent className={wide ? "sm:max-w-5xl" : "sm:max-w-xl"}>
+      <DialogContent className={`${wide ? "sm:max-w-5xl" : "sm:max-w-xl"} ${contained ? "grid-rows-[auto_minmax(0,1fr)] overflow-x-hidden overflow-y-hidden sm:h-[min(38rem,calc(100dvh-2rem))]" : ""}`}>
         <DialogHeader>
           <div className="flex items-center gap-2 pr-6">
             <DialogTitle>{title}</DialogTitle>

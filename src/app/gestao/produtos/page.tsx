@@ -1,6 +1,4 @@
-import { Package, CircleCheck, Download } from "lucide-react";
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { Package, CircleCheck } from "lucide-react";
 import {
   getGestaoContext,
   getProdutos,
@@ -19,6 +17,7 @@ import {
 import { NovoProdutoDialog } from "./novo-produto-dialog";
 import { ProdutosLista } from "./produtos-lista";
 import { CategoriaFilter } from "./categoria-filter";
+import { ExportarProdutosDialog } from "./exportar-produtos-dialog";
 export default async function ProdutosPage({
   searchParams,
 }: {
@@ -82,14 +81,7 @@ export default async function ProdutosPage({
               value={produtos.filter((p) => p.ativo).length}
             />
             {unidade && (
-              <Link
-                href="/api/gestao/produtos/pdf"
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-                aria-label="Exportar todos os produtos em PDF"
-              >
-                <Download aria-hidden="true" className="size-4" />
-                <span className="hidden sm:inline">Exportar PDF</span>
-              </Link>
+              <ExportarProdutosDialog categorias={categoriasFiltro} />
             )}
           </>
         }

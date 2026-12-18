@@ -16,6 +16,9 @@ import { registrarMovimentacaoLote } from "../actions";
 
 type Tipo = "entrada" | "perda" | "consumo" | "ajuste";
 type Item = { quantidade: string; custo_unitario: string };
+const custoPadrao = (produto: Produto) => Number(produto.custo) > 0
+  ? Number(produto.custo).toFixed(2)
+  : "";
 const normalizar = (valor: string) =>
   valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
 
@@ -43,10 +46,10 @@ export function MovimentoForm({ unidadeId, produtos }: { unidadeId: string; prod
   const totalConhecido = conhecidos.reduce((total, produto) =>
     total + Number(itens[produto.id].quantidade) * Number(itens[produto.id].custo_unitario), 0);
 
-  function mudarItem(produtoId: string, campo: keyof Item, valor: string) {
+  function mudarItem(produto: Produto, campo: keyof Item, valor: string) {
     setItens((anteriores) => ({
       ...anteriores,
-      [produtoId]: { ...(anteriores[produtoId] ?? { quantidade: "", custo_unitario: "" }), [campo]: valor },
+      [produto.id]: { ...(anteriores[produto.id] ?? { quantidade: "", custo_unitario: custoPadrao(produto) }), [campo]: valor },
     }));
     setErro("");
   }
@@ -54,7 +57,7 @@ export function MovimentoForm({ unidadeId, produtos }: { unidadeId: string; prod
   async function salvar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
-    if (Object.values(itens).some((item) => item.custo_unitario && !item.quantidade.trim())) {
+    if (tipo === "entrada" && Object.values(itens).some((item) => item.custo_unitario && !item.quantidade.trim())) {
       setErro("Informe a quantidade dos produtos que têm custo preenchido."); return;
     }
     if (!selecionados.length || selecionados.length > 100) {
@@ -140,13 +143,13 @@ export function MovimentoForm({ unidadeId, produtos }: { unidadeId: string; prod
             ...categorias.map((nome) => ({ value: nome, label: nome })),
           ]} />
       </div>
-      <div className="min-h-0 max-h-[40vh] overflow-y-auto rounded-lg border">
+      <div className="min-h-0 max-h-[40vh] flex-1 overflow-y-auto rounded-lg border">
         <div className="sticky top-0 z-10 hidden grid-cols-[minmax(0,1fr)_110px_135px] gap-3 border-b bg-muted/80 px-3 py-2 text-xs font-medium text-muted-foreground backdrop-blur-sm sm:grid">
           <span>Produto</span><span>Quantidade</span><span>{tipo === "entrada" ? "Custo unitário" : "Saldo atual"}</span>
         </div>
         {filtrados.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">Nenhum produto encontrado.</p> :
           filtrados.map((produto) => {
-            const item = itens[produto.id] ?? { quantidade: "", custo_unitario: "" };
+            const item = itens[produto.id] ?? { quantidade: "", custo_unitario: custoPadrao(produto) };
             return <div key={produto.id} className="grid gap-2 border-b px-3 py-2.5 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_110px_135px] sm:items-center sm:gap-3">
               <div className="min-w-0">
                 <div className="truncate text-sm font-medium" title={produto.nome}>{produto.nome}</div>
@@ -155,12 +158,12 @@ export function MovimentoForm({ unidadeId, produtos }: { unidadeId: string; prod
               <div className="space-y-1 sm:space-y-0">
                 <label htmlFor={id + produto.id + "q"} className="text-xs text-muted-foreground sm:sr-only">Quantidade de {produto.nome}</label>
                 <Input id={id + produto.id + "q"} type="number" step="0.001" inputMode="decimal" value={item.quantidade}
-                  onChange={(event) => mudarItem(produto.id, "quantidade", event.target.value)} placeholder="0" className="tabular-nums" />
+                  onChange={(event) => mudarItem(produto, "quantidade", event.target.value)} placeholder="0" className="tabular-nums" />
               </div>
               {tipo === "entrada" ? <div className="space-y-1 sm:space-y-0">
                 <label htmlFor={id + produto.id + "c"} className="text-xs text-muted-foreground sm:sr-only">Custo unitário de {produto.nome} (opcional)</label>
                 <CurrencyInput id={id + produto.id + "c"} value={item.custo_unitario}
-                  onValueChange={(valor) => mudarItem(produto.id, "custo_unitario", valor)} />
+                  onValueChange={(valor) => mudarItem(produto, "custo_unitario", valor)} />
               </div> : <div className="hidden text-sm text-muted-foreground sm:block">{quantidade(produto.saldo)} {produto.unidade}</div>}
             </div>;
           })}
